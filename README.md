@@ -1,4 +1,4 @@
-# ha-og
+# madori-snap
 
 Home Assistant の状態を、間取り図の画像にして返す API。[Hono](https://hono.dev/) と [satori](https://github.com/vercel/satori) で SVG を組み、[resvg](https://github.com/yisibl/resvg-js) で PNG にする。
 
@@ -78,13 +78,13 @@ Home Assistant の状態を、間取り図の画像にして返す API。[Hono](
 
 ## Docker
 
-`main` に push すると GitHub Actions が `ghcr.io/fa0311/ha-og:latest` を公開する。
+`main` に push すると GitHub Actions が `ghcr.io/fa0311/madori-snap:latest` を公開する。
 
 ```yaml
 services:
-  ha-og:
-    image: ghcr.io/fa0311/ha-og:latest
-    container_name: ha-og
+  madori-snap:
+    image: ghcr.io/fa0311/madori-snap:latest
+    container_name: madori-snap
     restart: unless-stopped
     networks:
       - home-assistant

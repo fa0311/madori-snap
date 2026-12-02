@@ -26,5 +26,5 @@ const states = (() => {
 const app = createApp({ layout, fonts: await loadFonts(), states, apiKey: env.apiKey, cacheSeconds: env.cacheSeconds });
 
 serve({ fetch: app.fetch, port: env.port }, ({ port }) => {
-  console.log(`ha-og: http://localhost:${port}/floorplan.png (layout: ${env.layoutPath}, source: ${source.kind})`);
+  console.log(`madori-snap: http://localhost:${port}/floorplan.png (layout: ${env.layoutPath}, source: ${source.kind})`);
 });
