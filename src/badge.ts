@@ -57,6 +57,8 @@ const toPart = (entity: string, state: EntityState | undefined): Part => {
       const tone = value < 1000 ? undefined : value < 1500 ? "warn" : "bad";
       return { tone, readings: [reading(trimNumber(value, 0), attributes.unit_of_measurement, tone)] };
     }
+    // 残り時間は、動いていない間は 0 のまま残るので出さない
+    if (attributes.device_class === "duration" && value === 0) return { readings: [] };
     const digits = attributes.device_class === "temperature" || attributes.device_class === "duration" ? 1 : 0;
     return { readings: [reading(trimNumber(value, digits), attributes.unit_of_measurement)] };
   }

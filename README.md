@@ -27,7 +27,7 @@ Home Assistant の状態を、間取り図の画像にして返す API。[Hono](
 
 | エンティティ | 表示 |
 |---|---|
-| `sensor` | 値と単位。温度は小数 1 桁。CO2 は 1000 ppm から黄、1500 ppm から赤 |
+| `sensor` | 値と単位。温度は小数 1 桁。CO2 は 1000 ppm から黄、1500 ppm から赤。残り時間(`device_class: duration`)は 0 なら出さない |
 | `climate` | 運転モードと設定温度。冷房・除湿は青、暖房は橙 |
 | `lock` | 施錠は緑、解錠は赤でアイコンも変わる |
 | `binary_sensor`(`device_class: door`) | 開 / 閉。開いているとバッジ全体が黄 |

@@ -45,6 +45,12 @@ describe("toBadge", () => {
     expect(badge("mdi:printer-3d", ["sensor.status", "finish"], ["sensor.progress", "unavailable"]).readings).toEqual([plain("finish")]);
   });
 
+  it("残り時間は 0 のとき出さない", () => {
+    const remaining = (hours: string) => badge("mdi:printer-3d", ["sensor.remaining", hours, { device_class: "duration", unit_of_measurement: "h" }]).readings;
+    expect(remaining("0.0")).toEqual([]);
+    expect(remaining("1.25")).toEqual([plain("1.3", "h")]);
+  });
+
   it("エアコンは運転モードと設定温度を出し、止まっていれば何も出さない", () => {
     expect(badge("mdi:air-conditioner", ["climate.a", "cool", { temperature: 26 }])).toEqual({
       icon: "mdi:air-conditioner",
