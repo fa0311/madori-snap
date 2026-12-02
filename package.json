@@ -1,0 +1,32 @@
+{
+  "name": "ha-og",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Home Assistant の状態を間取り図の画像にして返す API (Hono + satori)",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=.env src/index.ts",
+    "build": "tsc",
+    "start": "node --env-file-if-exists=.env dist/index.js",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@fontsource/noto-sans-jp": "^5.3.1",
+    "@hono/node-server": "^2.1.11",
+    "@hono/zod-validator": "^0.9.1",
+    "@mdi/js": "^7.4.47",
+    "@resvg/resvg-js": "^2.6.2",
+    "hono": "^4.13.23",
+    "jsonc-parser": "^3.3.1",
+    "satori": "^0.64.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "packageManager": "pnpm@12.25.1"
+}

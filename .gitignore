@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.env
+# 自分の家の設定(間取り、エンティティ名)は公開しない
+config/*
+!config/*.example.jsonc

@@ -1,0 +1,33 @@
+// サンプルの間取り。座標は mm で、x は右、y は下。
+// これを config/layout.jsonc にコピーして、自分の家に合わせて書き換える。
+{
+  "name": "サンプルの 1LDK",
+  "rooms": [
+    { "id": "living", "name": "リビング", "polygon": [[0, 0], [4200, 0], [4200, 5200], [0, 5200]] },
+    { "id": "bedroom", "name": "寝室", "polygon": [[4320, 0], [7200, 0], [7200, 3000], [4320, 3000]] },
+    { "id": "bath", "name": "浴室", "polygon": [[4320, 3120], [5700, 3120], [5700, 5200], [4320, 5200]] },
+    { "id": "entrance", "name": "玄関", "polygon": [[5820, 3120], [7200, 3120], [7200, 5200], [5820, 5200]] }
+  ],
+  // 壁は部屋の輪郭を 150 mm 太らせて描く。多角形で与えるなら { "kind": "polygons", "polygons": [...] }
+  "walls": { "kind": "outline", "thickness": 150 },
+  // rect は [x0, y0, x1, y1]。壁の上に重ねて、ドアは床の色、窓はガラスの色で塗る
+  "openings": [
+    { "kind": "door", "rect": [4200, 1000, 4320, 1800] },
+    { "kind": "door", "rect": [4200, 3800, 4320, 4500] },
+    { "kind": "door", "rect": [6100, 3000, 6900, 3120] },
+    { "kind": "door", "rect": [7200, 3800, 7350, 4600] },
+    { "kind": "window", "rect": [1000, 5200, 3200, 5350] },
+    { "kind": "window", "rect": [5000, -150, 6500, 0] }
+  ],
+  "fixtures": [[0, 0, 2400, 650]],
+  // entities の先頭でアイコンと色が決まり、値は全部が並ぶ。place を省いたデバイスはヘッダーに並ぶ
+  "devices": [
+    { "id": "living_light", "name": "照明", "icon": "mdi:ceiling-light", "entities": ["light.living"], "place": { "room": "living", "pos": [2100, 2900] } },
+    { "id": "living_ac", "name": "エアコン", "icon": "mdi:air-conditioner", "entities": ["climate.living"], "place": { "room": "living", "pos": [2100, 4600] } },
+    { "id": "living_meter", "name": "温湿度計", "icon": "mdi:thermometer", "entities": ["sensor.living_temperature", "sensor.living_humidity", "sensor.living_co2"], "place": { "room": "living", "pos": [2100, 1500] } },
+    { "id": "bedroom_light", "name": "照明", "icon": "mdi:ceiling-light", "entities": ["light.bedroom"], "place": { "room": "bedroom", "pos": [5760, 1900] } },
+    { "id": "bedroom_meter", "name": "温湿度計", "icon": "mdi:thermometer", "entities": ["sensor.bedroom_temperature", "sensor.bedroom_humidity"], "place": { "room": "bedroom", "pos": [5760, 800] } },
+    { "id": "front_door", "name": "玄関", "icon": "mdi:lock", "entities": ["lock.front_door", "binary_sensor.front_door"], "place": { "room": "entrance", "pos": [6500, 4200] } },
+    { "id": "weather", "name": "天気", "icon": "mdi:weather-cloudy", "entities": ["weather.home"] }
+  ]
+}
