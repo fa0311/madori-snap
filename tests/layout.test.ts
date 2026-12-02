@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
-import { parseLayout } from "../src/layout.js";
+import { entityIds, parseLayout } from "../src/layout.js";
 import { viewBox } from "../src/view-box.js";
 
 const minimal = (extra: string) => `{
@@ -21,6 +21,20 @@ describe("parseLayout", () => {
     const layout = parseLayout(minimal(`// comment\n"devices": [],`));
     expect(layout).toMatchObject({ openings: [], fixtures: [], terraces: [] });
     expect(layout.rooms[0]?.showName).toBe(true);
+  });
+
+  it("エンティティは文字列でも、表示条件付きのオブジェクトでも書ける", () => {
+    const layout = parseLayout(
+      minimal(`"devices": [{ "id": "d", "name": "d", "icon": "mdi:printer-3d", "entities": [
+        "sensor.status",
+        { "entity": "sensor.progress", "showWhen": { "entity": "sensor.status", "states": ["running"] } }
+      ] }]`),
+    );
+    expect(layout.devices[0]?.entities).toEqual([
+      { entity: "sensor.status", showWhen: undefined },
+      { entity: "sensor.progress", showWhen: { entity: "sensor.status", states: ["running"] } },
+    ]);
+    expect(entityIds(layout)).toEqual(["sensor.status", "sensor.progress", "sensor.status"]);
   });
 
   it("知らないキー、mdi にないアイコン、存在しない部屋を弾く", () => {

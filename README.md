@@ -27,7 +27,7 @@ Home Assistant の状態を、間取り図の画像にして返す API。[Hono](
 
 | エンティティ | 表示 |
 |---|---|
-| `sensor` | 値と単位。温度は小数 1 桁。CO2 は 1000 ppm から黄、1500 ppm から赤。残り時間(`device_class: duration`)は 0 なら出さない |
+| `sensor` | 値と単位。温度は小数 1 桁。CO2 は 1000 ppm から黄、1500 ppm から赤。残り時間(`device_class: duration`)は 0 なら出さない。残り時間(`device_class: duration`)は 0 なら出さない |
 | `climate` | 運転モードと設定温度。冷房・除湿は青、暖房は橙 |
 | `lock` | 施錠は緑、解錠は赤でアイコンも変わる |
 | `binary_sensor`(`device_class: door`) | 開 / 閉。開いているとバッジ全体が黄 |
@@ -35,6 +35,12 @@ Home Assistant の状態を、間取り図の画像にして返す API。[Hono](
 | そのほか(`light`、`switch`、`fan` など) | `on` のとき色が付く |
 
 照明(アイコン名に `light` か `lamp` を含むデバイス)が点いている部屋は、床が明るくなる。
+
+`entities` の要素を次のように書くと、別のエンティティがその状態のときだけ値を出す(印刷中だけ進捗を出す、など)。
+
+```jsonc
+{ "entity": "sensor.print_progress", "showWhen": { "entity": "sensor.print_status", "states": ["running", "pause"] } }
+```
 
 ## レイアウト
 

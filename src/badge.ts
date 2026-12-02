@@ -59,6 +59,8 @@ const toPart = (entity: string, state: EntityState | undefined): Part => {
     }
     // 残り時間は、動いていない間は 0 のまま残るので出さない
     if (attributes.device_class === "duration" && value === 0) return { readings: [] };
+    // 残り時間が 0 なら動いていないので出さない
+    if (attributes.device_class === "duration" && value === 0) return { readings: [] };
     const digits = attributes.device_class === "temperature" || attributes.device_class === "duration" ? 1 : 0;
     return { readings: [reading(trimNumber(value, digits), attributes.unit_of_measurement)] };
   }
@@ -88,7 +90,10 @@ const toPart = (entity: string, state: EntityState | undefined): Part => {
 
 /** デバイスの表示。アイコンと色は先頭のエンティティで決め、値は全エンティティのものを並べる。 */
 export const toBadge = (device: Device, states: ReadonlyMap<string, EntityState>): Badge => {
-  const parts = device.entities.map((entity) => toPart(entity, states.get(entity)));
+  const parts = device.entities.map(({ entity, showWhen }): Part => {
+    const shown = showWhen === undefined || showWhen.states.includes(states.get(showWhen.entity)?.state ?? "");
+    return shown ? toPart(entity, states.get(entity)) : { readings: [] };
+  });
   const primary = parts[0];
   return {
     icon: primary?.icon ?? device.icon,

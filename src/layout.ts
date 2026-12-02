@@ -7,6 +7,18 @@ const PolygonSchema = z.array(PointSchema).min(3);
 /** [x0, y0, x1, y1] */
 const RectSchema = z.tuple([z.number(), z.number(), z.number(), z.number()]);
 
+const EntityIdSchema = z.string().regex(/^[a-z_]+\.[a-z0-9_]+$/);
+
+/** デバイスに並べるエンティティ。文字列だけならいつも表示する */
+const EntrySchema = z.union([
+  EntityIdSchema.transform((entity) => ({ entity, showWhen: undefined })),
+  z.strictObject({
+    entity: EntityIdSchema,
+    /** 別のエンティティの状態が states のどれかのときだけ表示する(印刷中だけ進捗を出す、など) */
+    showWhen: z.strictObject({ entity: EntityIdSchema, states: z.array(z.string()).min(1) }).optional(),
+  }),
+]);
+
 /** 平面図の定義。座標は mm、x は右、y は下。 */
 const LayoutSchema = z
   .strictObject({
@@ -36,7 +48,7 @@ const LayoutSchema = z
         id: z.string(),
         name: z.string(),
         /** 表示する Home Assistant のエンティティ。アイコンと色は先頭のもので決まり、値は全部が並ぶ */
-        entities: z.array(z.string().regex(/^[a-z_]+\.[a-z0-9_]+$/)).min(1),
+        entities: z.array(EntrySchema).min(1),
         icon: z.string().refine(isIcon, "mdi にないアイコン"),
         /** 図の上の位置と、その部屋。省略するとヘッダーに並ぶ */
         place: z.strictObject({ room: z.string(), pos: PointSchema }).optional(),
@@ -54,6 +66,10 @@ const LayoutSchema = z
 
 export type Layout = z.infer<typeof LayoutSchema>;
 export type Device = Layout["devices"][number];
+
+/** レイアウトが参照する全エンティティ(showWhen の条件に使うものも含む)。 */
+export const entityIds = (layout: Layout) =>
+  layout.devices.flatMap((device) => device.entities.flatMap(({ entity, showWhen }) => (showWhen ? [entity, showWhen.entity] : [entity])));
 export type Point = z.infer<typeof PointSchema>;
 
 /** JSONC の文字列をレイアウトとして読む。 */

@@ -4,11 +4,10 @@ import type { EntityState } from "../src/entity-state.js";
 
 type Given = [entity: string, state: string, attributes?: EntityState["attributes"]];
 
+const statesOf = (given: Given[]) => new Map(given.map(([entity, state, attributes = {}]) => [entity, { entity_id: entity, state, attributes }]));
+
 const badge = (icon: string, ...given: Given[]) =>
-  toBadge(
-    { id: "d", name: "d", icon, entities: given.map(([entity]) => entity) },
-    new Map(given.map(([entity, state, attributes = {}]) => [entity, { entity_id: entity, state, attributes }])),
-  );
+  toBadge({ id: "d", name: "d", icon, entities: given.map(([entity]) => ({ entity, showWhen: undefined })) }, statesOf(given));
 
 const plain = (value: string, unit?: string) => ({ value, unit, tone: undefined });
 
@@ -20,7 +19,8 @@ describe("toBadge", () => {
   });
 
   it("状態が届いていないエンティティは何も出さない", () => {
-    expect(toBadge({ id: "d", name: "d", icon: "mdi:fan", entities: ["fan.a", "sensor.pm25"] }, new Map())).toEqual({ icon: "mdi:fan", tone: undefined, readings: [] });
+    const entities = ["fan.a", "sensor.pm25"].map((entity) => ({ entity, showWhen: undefined }));
+    expect(toBadge({ id: "d", name: "d", icon: "mdi:fan", entities }, new Map())).toEqual({ icon: "mdi:fan", tone: undefined, readings: [] });
   });
 
   it("複数のセンサーの値を順に並べ、温度は小数 1 桁、ほかは整数に丸める", () => {
@@ -49,6 +49,30 @@ describe("toBadge", () => {
     const remaining = (hours: string) => badge("mdi:printer-3d", ["sensor.remaining", hours, { device_class: "duration", unit_of_measurement: "h" }]).readings;
     expect(remaining("0.0")).toEqual([]);
     expect(remaining("1.25")).toEqual([plain("1.3", "h")]);
+  });
+
+  it("残り時間は 0 のとき出さない", () => {
+    const remaining = (value: string) => badge("mdi:washing-machine", ["sensor.r", value, { device_class: "duration", unit_of_measurement: "h" }]).readings;
+    expect(remaining("0.0")).toEqual([]);
+    expect(remaining("1.25")).toEqual([plain("1.3", "h")]);
+  });
+
+  it("showWhen の条件に合うときだけ、そのエンティティの値を出す", () => {
+    const printer = (status: string) =>
+      toBadge(
+        {
+          id: "d",
+          name: "d",
+          icon: "mdi:printer-3d",
+          entities: [
+            { entity: "sensor.status", showWhen: undefined },
+            { entity: "sensor.progress", showWhen: { entity: "sensor.status", states: ["running", "pause"] } },
+          ],
+        },
+        statesOf([["sensor.status", status], ["sensor.progress", "42", { unit_of_measurement: "%" }]]),
+      ).readings;
+    expect(printer("running")).toEqual([plain("running"), plain("42", "%")]);
+    expect(printer("finish")).toEqual([plain("finish")]);
   });
 
   it("エアコンは運転モードと設定温度を出し、止まっていれば何も出さない", () => {

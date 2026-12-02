@@ -55,7 +55,7 @@ export const createApp = ({ layout, fonts, states, apiKey, cacheSeconds }: AppOp
         name: device.name,
         room: device.place?.room ?? null,
         badge: toBadge(device, current),
-        entities: device.entities.map((entity) => {
+        entities: device.entities.map(({ entity }) => {
           const state = current.get(entity);
           return { entity, state: state?.state ?? null, unit: state?.attributes.unit_of_measurement ?? null };
         }),

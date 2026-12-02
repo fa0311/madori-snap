@@ -5,7 +5,7 @@ import { createCached } from "./cached.js";
 import { parseEnv } from "./env.js";
 import { loadFonts } from "./fonts.js";
 import { fetchStates } from "./home-assistant.js";
-import { parseLayout } from "./layout.js";
+import { entityIds, parseLayout } from "./layout.js";
 import { mockStates } from "./mock-states.js";
 
 const env = parseEnv(process.env);
@@ -15,7 +15,7 @@ const { source } = env;
 const states = (() => {
   switch (source.kind) {
     case "mock": {
-      const states = mockStates(layout.devices.flatMap((device) => device.entities));
+      const states = mockStates(entityIds(layout));
       return async () => states;
     }
     case "home-assistant":
