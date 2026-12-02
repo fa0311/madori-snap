@@ -11,9 +11,11 @@ const EntityIdSchema = z.string().regex(/^[a-z_]+\.[a-z0-9_]+$/);
 
 /** デバイスに並べるエンティティ。文字列だけならいつも表示する */
 const EntrySchema = z.union([
-  EntityIdSchema.transform((entity) => ({ entity, showWhen: undefined })),
+  EntityIdSchema.transform((entity) => ({ entity, label: undefined, showWhen: undefined })),
   z.strictObject({
     entity: EntityIdSchema,
+    /** 値の前に小さく添える名前。binary_sensor は on のときにこの名前だけを出す */
+    label: z.string().optional(),
     /** 別のエンティティの状態が states のどれかのときだけ表示する(印刷中だけ進捗を出す、など) */
     showWhen: z.strictObject({ entity: EntityIdSchema, states: z.array(z.string()).min(1) }).optional(),
   }),

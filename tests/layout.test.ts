@@ -31,7 +31,7 @@ describe("parseLayout", () => {
       ] }]`),
     );
     expect(layout.devices[0]?.entities).toEqual([
-      { entity: "sensor.status", showWhen: undefined },
+      { entity: "sensor.status", label: undefined, showWhen: undefined },
       { entity: "sensor.progress", showWhen: { entity: "sensor.status", states: ["running"] } },
     ]);
     expect(entityIds(layout)).toEqual(["sensor.status", "sensor.progress", "sensor.status"]);

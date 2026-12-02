@@ -7,9 +7,9 @@ type Given = [entity: string, state: string, attributes?: EntityState["attribute
 const statesOf = (given: Given[]) => new Map(given.map(([entity, state, attributes = {}]) => [entity, { entity_id: entity, state, attributes }]));
 
 const badge = (icon: string, ...given: Given[]) =>
-  toBadge({ id: "d", name: "d", icon, entities: given.map(([entity]) => ({ entity, showWhen: undefined })) }, statesOf(given));
+  toBadge({ id: "d", name: "d", icon, entities: given.map(([entity]) => ({ entity, label: undefined, showWhen: undefined })) }, statesOf(given));
 
-const plain = (value: string, unit?: string) => ({ value, unit, tone: undefined });
+const plain = (value: string, unit?: string) => ({ label: undefined, value, unit, tone: undefined });
 
 describe("toBadge", () => {
   it("照明やスイッチは on のときだけ色が付き、値は出さない", () => {
@@ -19,7 +19,7 @@ describe("toBadge", () => {
   });
 
   it("状態が届いていないエンティティは何も出さない", () => {
-    const entities = ["fan.a", "sensor.pm25"].map((entity) => ({ entity, showWhen: undefined }));
+    const entities = ["fan.a", "sensor.pm25"].map((entity) => ({ entity, label: undefined, showWhen: undefined }));
     expect(toBadge({ id: "d", name: "d", icon: "mdi:fan", entities }, new Map())).toEqual({ icon: "mdi:fan", tone: undefined, readings: [] });
   });
 
@@ -45,10 +45,18 @@ describe("toBadge", () => {
     expect(badge("mdi:printer-3d", ["sensor.status", "finish"], ["sensor.progress", "unavailable"]).readings).toEqual([plain("finish")]);
   });
 
+  it("単位のギリシャ文字 μ をマイクロ記号 µ に置き換える", () => {
+    expect(badge("mdi:air-purifier", ["sensor.pm", "1", { unit_of_measurement: "\u03bcg/m³" }]).readings).toEqual([plain("1", "\u00b5g/m³")]);
+  });
+
   it("残り時間は 0 のとき出さない", () => {
     const remaining = (hours: string) => badge("mdi:printer-3d", ["sensor.remaining", hours, { device_class: "duration", unit_of_measurement: "h" }]).readings;
     expect(remaining("0.0")).toEqual([]);
     expect(remaining("1.25")).toEqual([plain("1.3", "h")]);
+  });
+
+  it("単位のギリシャ文字 μ をマイクロ記号 µ に置き換える", () => {
+    expect(badge("mdi:air-purifier", ["sensor.pm", "1", { unit_of_measurement: "\u03bcg/m³" }]).readings).toEqual([plain("1", "\u00b5g/m³")]);
   });
 
   it("残り時間は 0 のとき出さない", () => {
@@ -65,8 +73,8 @@ describe("toBadge", () => {
           name: "d",
           icon: "mdi:printer-3d",
           entities: [
-            { entity: "sensor.status", showWhen: undefined },
-            { entity: "sensor.progress", showWhen: { entity: "sensor.status", states: ["running", "pause"] } },
+            { entity: "sensor.status", label: undefined, showWhen: undefined },
+            { entity: "sensor.progress", label: undefined, showWhen: { entity: "sensor.status", states: ["running", "pause"] } },
           ],
         },
         statesOf([["sensor.status", status], ["sensor.progress", "42", { unit_of_measurement: "%" }]]),
@@ -75,14 +83,33 @@ describe("toBadge", () => {
     expect(printer("finish")).toEqual([plain("finish")]);
   });
 
+  it("label はセンサーの値に添え、異常を知らせる binary_sensor は on のときだけ label を注意の色で出す", () => {
+    const purifier = (tank: string) =>
+      toBadge(
+        {
+          id: "d",
+          name: "d",
+          icon: "mdi:air-purifier",
+          entities: [
+            { entity: "fan.a", label: undefined, showWhen: undefined },
+            { entity: "sensor.level", label: "汚れ", showWhen: undefined },
+            { entity: "binary_sensor.tank", label: "給水", showWhen: undefined },
+          ],
+        },
+        statesOf([["fan.a", "on"], ["sensor.level", "1"], ["binary_sensor.tank", tank, { device_class: "problem" }]]),
+      );
+    expect(purifier("off")).toEqual({ icon: "mdi:air-purifier", tone: "on", readings: [{ ...plain("1"), label: "汚れ" }] });
+    expect(purifier("on")).toEqual({ icon: "mdi:air-purifier", tone: "warn", readings: [{ ...plain("1"), label: "汚れ" }, { ...plain("給水"), tone: "warn" }] });
+  });
+
   it("エアコンは運転モードと設定温度を出し、止まっていれば何も出さない", () => {
     expect(badge("mdi:air-conditioner", ["climate.a", "cool", { temperature: 26 }])).toEqual({
       icon: "mdi:air-conditioner",
       tone: "cool",
-      readings: [{ value: "冷房", unit: undefined, tone: "cool" }, plain("26", "°C")],
+      readings: [{ ...plain("冷房"), tone: "cool" }, plain("26", "°C")],
     });
     expect(badge("mdi:air-conditioner", ["climate.a", "heat", { temperature: 21.5 }])).toMatchObject({ tone: "heat", readings: [{ value: "暖房" }, { value: "21.5" }] });
-    expect(badge("mdi:air-conditioner", ["climate.a", "fan_only", { temperature: null }]).readings).toEqual([{ value: "送風", unit: undefined, tone: "on" }]);
+    expect(badge("mdi:air-conditioner", ["climate.a", "fan_only", { temperature: null }]).readings).toEqual([{ ...plain("送風"), tone: "on" }]);
     expect(badge("mdi:air-conditioner", ["climate.a", "off", { temperature: 26 }])).toEqual({ icon: "mdi:air-conditioner", tone: undefined, readings: [] });
   });
 

@@ -4,14 +4,20 @@ import type { Device } from "./layout.js";
 export type Tone = "on" | "cool" | "heat" | "good" | "warn" | "bad";
 
 /** バッジに並べる 1 つの値。tone があれば、その色で強調する */
-export type Reading = { value: string; unit: string | undefined; tone: Tone | undefined };
+export type Reading = { label: string | undefined; value: string; unit: string | undefined; tone: Tone | undefined };
 
 /** 図の上に置く 1 つの表示。tone がなければ止まっているか、状態が取れない機器 */
 export type Badge = { icon: string; tone: Tone | undefined; readings: Reading[] };
 
 const trimNumber = (value: number, digits: number) => String(Number(value.toFixed(digits)));
 
-const reading = (value: string, unit?: string | null, tone?: Tone): Reading => ({ value, unit: unit ?? undefined, tone });
+// 同梱フォントにギリシャ文字の μ(U+03BC)がないので、単位では同じ見た目のマイクロ記号 µ(U+00B5)に置き換える
+const reading = (value: string, unit?: string | null, tone?: Tone): Reading => ({
+  label: undefined,
+  value,
+  unit: unit?.replaceAll("\u03bc", "\u00b5"),
+  tone,
+});
 
 const climateMode = (mode: string) => {
   switch (mode) {
@@ -68,7 +74,9 @@ const toPart = (entity: string, state: EntityState | undefined): Part => {
     if (attributes.device_class === "door") {
       return state.state === "on" ? { tone: "warn", readings: [reading("開", undefined, "warn")] } : { readings: [reading("閉")] };
     }
-    return { tone: state.state === "on" ? "on" : undefined, readings: [] };
+    if (state.state !== "on") return { readings: [] };
+    // 異常を知らせるセンサー(給水が必要、など)は on のときだけ注意の色で出す
+    return attributes.device_class === "problem" ? { tone: "warn", readings: [reading("!", undefined, "warn")] } : { tone: "on", readings: [] };
   }
   if (domain === "climate") {
     if (state.state === "off") return { readings: [] };
@@ -90,9 +98,14 @@ const toPart = (entity: string, state: EntityState | undefined): Part => {
 
 /** デバイスの表示。アイコンと色は先頭のエンティティで決め、値は全エンティティのものを並べる。 */
 export const toBadge = (device: Device, states: ReadonlyMap<string, EntityState>): Badge => {
-  const parts = device.entities.map(({ entity, showWhen }): Part => {
+  const parts = device.entities.map(({ entity, label, showWhen }): Part => {
     const shown = showWhen === undefined || showWhen.states.includes(states.get(showWhen.entity)?.state ?? "");
-    return shown ? toPart(entity, states.get(entity)) : { readings: [] };
+    if (!shown) return { readings: [] };
+    const part = toPart(entity, states.get(entity));
+    if (label === undefined) return part;
+    // binary_sensor は値を持たないので、名前そのものを値として出す
+    const named = entity.startsWith("binary_sensor.") ? (r: Reading) => ({ ...r, value: label }) : (r: Reading) => ({ ...r, label });
+    return { ...part, readings: part.readings.map(named) };
   });
   const primary = parts[0];
   return {

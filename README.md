@@ -31,6 +31,7 @@ Home Assistant の状態を、間取り図の画像にして返す API。[Hono](
 | `climate` | 運転モードと設定温度。冷房・除湿は青、暖房は橙 |
 | `lock` | 施錠は緑、解錠は赤でアイコンも変わる |
 | `binary_sensor`(`device_class: door`) | 開 / 閉。開いているとバッジ全体が黄 |
+| `binary_sensor`(`device_class: problem`) | `on` のときだけ出て、バッジ全体が黄 |
 | `weather` | 天気に合うアイコンと気温 |
 | そのほか(`light`、`switch`、`fan` など) | `on` のとき色が付く |
 
@@ -40,6 +41,13 @@ Home Assistant の状態を、間取り図の画像にして返す API。[Hono](
 
 ```jsonc
 { "entity": "sensor.print_progress", "showWhen": { "entity": "sensor.print_status", "states": ["running", "pause"] } }
+```
+
+`label` を付けると、センサーの値の前に小さく名前が入る。`binary_sensor` は値を持たないので、`on` のときに `label` そのものが出る。
+
+```jsonc
+{ "entity": "sensor.purifier_cleanliness_level", "label": "汚れ" }
+{ "entity": "binary_sensor.purifier_water_tank_empty", "label": "給水" }
 ```
 
 ## レイアウト
